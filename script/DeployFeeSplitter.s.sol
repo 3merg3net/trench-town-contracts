@@ -1,34 +1,37 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.20;
 
 import "forge-std/Script.sol";
-import {FeeSplitter} from "../src/FeeSplitter.sol";
-import {TrenchFactory} from "../src/TrenchFactory.sol"; // adjust import if needed
+
+interface IFeeSplitterV3 {
+    function setUnwrap(bool on) external;
+}
 
 contract DeployFeeSplitter is Script {
     function run() external {
-        uint256 pk = vm.envUint("PRIVATE_KEY");
-        address usersSink = vm.envAddress("USERS_SINK");           // temp: your own EOA or a placeholder contract
-        address treasury  = vm.envAddress("PROTOCOL_TREASURY");    // protocol multisig/EOA
-        address devWallet = vm.envAddress("DEV_WALLET");           // your EOA
+        uint256 pk   = vm.envUint("PRIVATE_KEY");
+        address dep  = vm.envAddress("DEPLOYER_WALLET");
+        address fac  = vm.envAddress("FACTORY_WALLET");
+        address nfpm = vm.envAddress("UNISWAP_V3_NFPM");
+        address weth = vm.envAddress("WETH9");
 
         vm.startBroadcast(pk);
-
-        FeeSplitter splitter = new FeeSplitter(
-            usersSink,
-            treasury,
-            devWallet,
-            5000,  // 50% users
-            3500,  // 35% treasury
-            1500   // 15% dev
-        );
-
-        // EXAMPLE: deploy factory and wire splitter (optional here if factory is already deployed)
-        // TrenchFactory factory = new TrenchFactory(address(splitter), 0.01 ether);
-
+        address splitter = deploy(dep, fac, nfpm, weth);
         vm.stopBroadcast();
 
-        console2.log("FeeSplitter:", address(splitter));
-        // console2.log("Factory:", address(factory));
+        console2.log("FeeSplitterV3:", splitter);
+    }
+
+    function deploy(address dep, address fac, address nfpm, address weth) internal returns (address splitter) {
+        bytes memory bytecode = abi.encodePacked(
+            type(FeeSplitterV3).creationCode,
+            abi.encode(dep, fac, nfpm, weth)
+        );
+        assembly { splitter := create(0, add(bytecode, 0x20), mload(bytecode)) }
     }
 }
+
+contract FeeSplitterV3 {
+    constructor(address,address,address,address) { revert("link library only"); }
+}
+

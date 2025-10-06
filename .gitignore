@@ -1,14 +1,19 @@
-# Compiler files
-cache/
-out/
-
-# Ignores development broadcast logs
-!/broadcast
-/broadcast/*/31337/
-/broadcast/**/dry-run/
-
-# Docs
-docs/
-
-# Dotenv file
+# ────────── SECURITY: never commit secrets ──────────
 .env
+.env.*
+!.env.example      # keep a sanitized template if you want
+
+# ────────── Forge / Foundry build outputs ──────────
+out/
+cache/
+broadcast/
+
+# ────────── Node & editor junk (if present) ──────────
+node_modules/
+.DS_Store
+.vscode/
+.idea/
+
+# ────────── Logs / temporary files ──────────
+*.log
+*.tmp
